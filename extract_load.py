@@ -59,7 +59,7 @@ def extract_from_neon(mode: str, last_ts=None) -> pd.DataFrame:
     conn = psycopg2.connect(NEON_CONNECTION_STRING)
     try:
         if mode == "incremental" and last_ts is not None:
-            query = f"SELECT * FROM {SOURCE_TABLE} WHERE {SOURCE_TABLE}.{INCREMENTAL_COLUMN} > %s"
+            query = f"SELECT * FROM {SOURCE_TABLE} WHERE {INCREMENTAL_COLUMN} > %s"
             df = pd.read_sql(query, conn, params=(last_ts,))
         else:
             query = f"SELECT * FROM {SOURCE_TABLE}"
