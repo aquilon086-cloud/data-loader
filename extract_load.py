@@ -26,7 +26,7 @@ BQ_TABLE = os.environ["BQ_TABLE"]
 SOURCE_TABLE = "Servers"
 
 # TODO: kolumna używana do wykrywania nowych/zmienionych wierszy przy incremental load
-INCREMENTAL_COLUMN = f"{SOURCE_TABLE}.Updated_at"
+INCREMENTAL_COLUMN = f"Updated_at"
 
 # TODO: "full_refresh" -> zawsze ładuje wszystko od nowa (nadpisuje tabelę w BigQuery)
 #       "incremental"  -> ładuje tylko wiersze nowsze niż ostatnio załadowane
@@ -59,7 +59,7 @@ def extract_from_neon(mode: str, last_ts=None) -> pd.DataFrame:
     conn = psycopg2.connect(NEON_CONNECTION_STRING)
     try:
         if mode == "incremental" and last_ts is not None:
-            query = f"SELECT * FROM {SOURCE_TABLE} WHERE {INCREMENTAL_COLUMN} > %s"
+            query = f"SELECT * FROM {SOURCE_TABLE} WHERE {SOURCE_TABLE}.{INCREMENTAL_COLUMN} > %s"
             df = pd.read_sql(query, conn, params=(last_ts,))
         else:
             query = f"SELECT * FROM {SOURCE_TABLE}"
