@@ -26,7 +26,7 @@ BQ_TABLE = os.environ["BQ_TABLE"]
 SOURCE_TABLE = "servers"
 
 # TODO: kolumna używana do wykrywania nowych/zmienionych wierszy przy incremental load
-INCREMENTAL_COLUMN = f"Updated_at"
+INCREMENTAL_COLUMN = f"updated_at"
 
 # TODO: "full_refresh" -> zawsze ładuje wszystko od nowa (nadpisuje tabelę w BigQuery)
 #       "incremental"  -> ładuje tylko wiersze nowsze niż ostatnio załadowane
