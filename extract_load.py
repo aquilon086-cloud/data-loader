@@ -53,22 +53,19 @@ def get_last_loaded_timestamp(bq_client: bigquery.Client, table_ref: str):
         return None
 
 
-def extract_from_neon(mode: str, last_ts=None) -> pd.DataFrame:
+def extract_from_neon(neon_name: str, mode: str, last_ts=None) -> pd.DataFrame:
     """Łączy się z bazą Neon i wyciąga dane z tabeli źródłowej."""
     conn = psycopg2.connect(NEON_CONNECTION_STRING)
-    table_mapping = json.loads(TABLE_MAPPING)
-    df_dict = {}
     try:
-        for neon_name, bq_name in table_mapping.items():
-            if mode == "incremental" and last_ts is not None:
-                query = f'SELECT * FROM {neon_name} WHERE "{INCREMENTAL_COLUMN}" > %s'
-                df_dict[bq_name] = pd.read_sql(query, conn, params=(last_ts,))
-            else:
-                query = f"SELECT * FROM {neon_name}"
-                df_dict[bq_name] = pd.read_sql(query, conn)
+        if mode == "incremental" and last_ts is not None:
+            query = f'SELECT * FROM {neon_name} WHERE "{INCREMENTAL_COLUMN}" > %s'
+            df = pd.read_sql(query, conn, params=(last_ts,))
+        else:
+            query = f"SELECT * FROM {neon_name}"
+            df = pd.read_sql(query, conn)
     finally:
         conn.close()
-    return df_dict
+    return df
 
 
 def load_to_bigquery(df: pd.DataFrame, table_ref: str, mode: str):
@@ -90,24 +87,29 @@ def load_to_bigquery(df: pd.DataFrame, table_ref: str, mode: str):
 
 
 def main():
-    table_ref = f"{BQ_PROJECT_ID}.{BQ_DATASET}"
+    table_ref_base = f"{BQ_PROJECT_ID}.{BQ_DATASET}"
+    table_mapping = json.loads(TABLE_MAPPING)
     bq_client = bigquery.Client()
-
-    last_ts = None
-    if LOAD_MODE == "incremental":
-        last_ts = get_last_loaded_timestamp(bq_client, table_ref)
-        print(f"Ostatni załadowany timestamp w BigQuery: {last_ts}")
-
-    df_dict = extract_from_neon(LOAD_MODE, last_ts)
+    
+    df_dict = {}
+    for neon_name, bq_name in table_mapping.items():
+        table_ref = table_ref_base + "." + bq_name
+        last_ts = None
+        if LOAD_MODE == "incremental":
+            last_ts = get_last_loaded_timestamp(bq_client, table_ref)
+            print(f"Ostatni załadowany timestamp w BigQuery dla {table_ref}: {last_ts}")
+    
+        df_dict[bq_name] = extract_from_neon(neon_name, LOAD_MODE, last_ts)
 
     if all(df.empty for df in df_dict.values()):
         print("Brak nowych danych do załadowania -- kończę.")
         return
     
     for table_name, df in df_dict.items():
+        table_ref = table_ref_base + "." + table_name
         print(f"Wyciągnięto {len(df)} wierszy, które trafią do {table_name} w BQ")
 
-        job = load_to_bigquery(df, f"{table_ref}.{table_name}", LOAD_MODE)
+        job = load_to_bigquery(df, table_ref, LOAD_MODE)
         
         print(f"Załadowano {job.output_rows} wierszy do {table_ref} (tryb: {LOAD_MODE})")
 
