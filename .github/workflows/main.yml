@@ -32,7 +32,7 @@ jobs:
           # --- TODO: studenci uzupełniają poniższe trzy wartości ---
           BQ_PROJECT_ID: project-527631c4-3090-4bf8-80d
           BQ_DATASET: GPU
-          BQ_TABLE: Test
+          TABLE_MAPPING: '{"servers": "servers", "clients": "clients", "orders": "orders", "order_items": "order_items"}'
         run: python extract_load.py
 
       - name: Clean up key file
