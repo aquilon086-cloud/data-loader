@@ -4,4 +4,10 @@ sources:
     schema: GPU
     tables:
       - name: servers
-        identifier: Test
+        identifier: servers
+      - name: clients
+        identifier: clients
+      - name: orders
+        identifier: orders
+      - name: order_items
+        identifier: order_items
