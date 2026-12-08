@@ -29,7 +29,7 @@ INCREMENTAL_COLUMN = f"Updated_at"
 
 # TODO: "full_refresh" -> zawsze ładuje wszystko od nowa (nadpisuje tabelę w BigQuery)
 #       "incremental"  -> ładuje tylko wiersze nowsze niż ostatnio załadowane
-LOAD_MODE = "incremental"
+LOAD_MODE = "full_refresh"
 
 # ============================================================
 # LOGIKA -- zwykle nie trzeba tego modyfikować
